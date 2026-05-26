@@ -86,10 +86,7 @@ def _weighted_tokens(values: Iterable[str], weight: int) -> list[str]:
 
 
 def _build_content(row: pd.Series) -> str:
-    text_parts = [
-        normalize_text(row.get("overview", "")),
-        normalize_text(row.get("tagline", "")),
-    ]
+    text_parts = [row.get("summary_content", "")]
     entity_parts = []
     entity_parts.extend(_weighted_tokens(row.get("genres", []), 4))
     entity_parts.extend(_weighted_tokens(row.get("keywords", []), 3))
@@ -124,6 +121,8 @@ def download_tmdb_dataset(force: bool = False) -> bool:
             except Exception:
                 continue
         if not downloaded:
+            if MOVIES_CSV_PATH.exists() and CREDITS_CSV_PATH.exists():
+                return True
             return False
     return True
 
@@ -184,6 +183,9 @@ def _canonicalize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     for numeric_column in ["release_year", "runtime", "popularity", "vote_average", "vote_count"]:
         df[numeric_column] = pd.to_numeric(df[numeric_column], errors="coerce").fillna(0)
 
+    df["summary_content"] = (
+        df["overview"].fillna("").astype(str) + " " + df["tagline"].fillna("").astype(str)
+    ).map(normalize_text)
     df["content"] = df.apply(_build_content, axis=1)
     df["search_title"] = df["title"].str.lower()
     return df.reset_index(drop=True)

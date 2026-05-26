@@ -13,7 +13,10 @@ def ensure_model(force_rebuild: bool = False) -> tuple[MovieRecommender, str]:
             if MODEL_SOURCE_PATH.exists()
             else dataset_source_name()
         )
-        return MovieRecommender.load(MODEL_PATH), source
+        try:
+            return MovieRecommender.load(MODEL_PATH), source
+        except Exception:
+            force_rebuild = True
 
     movies_df = prepare_movies_dataframe(force_download=force_rebuild)
     source = dataset_source_name()

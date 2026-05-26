@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "movie-recommender"
+version = "0.1.0"
+description = "A production-ready content-based movie recommendation system using NLP and cosine similarity."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "fastapi>=0.115.0,<1.0.0",
+  "joblib>=1.4.0,<2.0.0",
+  "nltk>=3.9.0,<4.0.0",
+  "numpy>=1.26.0,<3.0.0",
+  "pandas>=2.2.0,<3.0.0",
+  "scikit-learn>=1.5.0,<2.0.0",
+  "streamlit>=1.39.0,<2.0.0",
+  "uvicorn>=0.32.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.0,<9.0.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["movie_recommender*"]
